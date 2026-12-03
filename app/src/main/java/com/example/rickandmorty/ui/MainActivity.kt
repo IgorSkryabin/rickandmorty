@@ -95,6 +95,9 @@ class MainActivity : ComponentActivity() {
 }
 
 val getSchwiftyFont = FontFamily(Font(R.font.get_schwifty))
+val tahomaFont = FontFamily(Font(R.font.tahoma))
+val causeFont = FontFamily(Font(R.font.cause))
+
 
 @Serializable
 object CharsListDest
@@ -235,7 +238,7 @@ fun CharactersListScreen(
                     label = { Text(
                         text = "Search",
                         color = Color.White,
-                        fontFamily = getSchwiftyFont
+                        fontFamily = tahomaFont
                     ) },
                     modifier = Modifier.weight(1f),
                     colors = TextFieldDefaults.colors(
@@ -271,7 +274,7 @@ fun CharactersListScreen(
                         Text(
                             text = errorMsg,
                             color = Color.White,
-                            fontFamily = getSchwiftyFont,
+                            fontFamily = tahomaFont,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -343,7 +346,7 @@ fun CharactersListScreen(
                                 Spacer(Modifier.height(20.dp))
                                 Text(
                                     "${charModel.name}",
-                                    fontFamily = getSchwiftyFont,
+                                    fontFamily = causeFont,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 )
@@ -363,7 +366,7 @@ fun CharactersListScreen(
                                     ) {
                                         Text(
                                             "${charModel.species}",
-                                            fontFamily = getSchwiftyFont,
+                                            fontFamily = causeFont,
                                             textAlign = TextAlign.End
                                         )
                                     }
@@ -379,7 +382,7 @@ fun CharactersListScreen(
                                     ) {
                                         Text(
                                             "${charModel.origin?.name}",
-                                            fontFamily = getSchwiftyFont
+                                            fontFamily = causeFont
                                         )
                                     }
                                 }
@@ -428,7 +431,7 @@ fun FilterBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Filters", fontFamily = getSchwiftyFont, color = Color.White)
+                Text("Filters", fontFamily = tahomaFont, color = Color.White)
                 IconButton(onClick = onClearFilters) {
                     Icon(
                         painterResource(R.drawable.ic_clear),
@@ -476,7 +479,7 @@ fun FilterSection(
             Text(
                 "$title: ${selectedValue ?: "All"}",
                 color = Color.White,
-                fontFamily = getSchwiftyFont
+                fontFamily = tahomaFont
             )
             Icon(
                 painterResource(R.drawable.ic_menu),
@@ -584,7 +587,7 @@ fun CharacterInfoScreen(
                 Text(
                     "${charModel.name}",
                     color = textColor,
-                    fontFamily = getSchwiftyFont,
+                    fontFamily = tahomaFont,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
             }
@@ -598,31 +601,31 @@ fun CharacterInfoScreen(
                 Text(
                     "Status: \n ${charModel.status}",
                     color = textColor,
-                    fontFamily = getSchwiftyFont,
+                    fontFamily = tahomaFont,
                     textAlign = textAlignCenter
                 )
                 Text(
                     "Species: \n ${charModel.species}",
                     color = textColor,
-                    fontFamily = getSchwiftyFont,
+                    fontFamily = tahomaFont,
                     textAlign = textAlignCenter
                 )
                 Text(
                     "Gender: \n ${charModel.gender}",
                     color = textColor,
-                    fontFamily = getSchwiftyFont,
+                    fontFamily = tahomaFont,
                     textAlign = textAlignCenter
                 )
                 Text(
                     "Origin: \n ${charModel.origin?.name}",
                     color = textColor,
-                    fontFamily = getSchwiftyFont,
+                    fontFamily = tahomaFont,
                     textAlign = textAlignCenter
                 )
                 Text(
                     "Location: \n ${charModel.location?.name}",
                     color = textColor,
-                    fontFamily = getSchwiftyFont,
+                    fontFamily = tahomaFont,
                     textAlign = textAlignCenter
                 )
             }
