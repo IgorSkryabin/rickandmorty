@@ -273,7 +273,7 @@ fun CharactersListScreen(
                         Text(
                             text = errorMsg,
                             color = Color.White,
-                            fontFamily = getSchwiftyFont,
+                            fontFamily = tahomaFont,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -430,7 +430,7 @@ fun FilterBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Filters", fontFamily = getSchwiftyFont, color = Color.White)
+                Text("Filters", fontFamily = tahomaFont, color = Color.White)
                 IconButton(onClick = onClearFilters) {
                     Icon(
                         painterResource(R.drawable.ic_clear),
@@ -478,7 +478,7 @@ fun FilterSection(
             Text(
                 "$title: ${selectedValue ?: "All"}",
                 color = Color.White,
-                fontFamily = getSchwiftyFont
+                fontFamily = tahomaFont
             )
             Icon(
                 painterResource(R.drawable.ic_menu),
