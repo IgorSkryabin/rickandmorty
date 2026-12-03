@@ -156,7 +156,7 @@ fun CharactersList(
         unfilteredCharsList = unfilteredCharsList,
         isRefreshing = isRefreshing,
         isLoading = isLoading,
-        errorMsg = errorMsg.message.toString(),
+        errorMsg = errorMsg,
         onRefresh = { charsViewModel.onRefresh() },
         onSearch = { charsViewModel.searchByTextField(it) },
         onNavigateToCharInfo = onNavigateToCharInfo,

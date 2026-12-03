@@ -8,8 +8,7 @@ import coil3.ImageLoader
 import coil3.asDrawable
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import com.example.rickandmorty.dataSource.BaseDataSource
-import com.example.rickandmorty.dataSource.BaseDataSource.DataSourceCallback
+import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.models.CharacterModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -22,34 +21,37 @@ import javax.inject.Inject
 class LocalDataSource @Inject constructor(
     private val daoDatabase: DaoDatabase,
     @param:ApplicationContext private val context: Context
-) : BaseDataSource {
+) {
 
     var lastUpdate: Long = 0
 
-    override suspend fun getData(
-        callback: DataSourceCallback
-    ) {
+    suspend fun getData() : DataResult<List<CharacterModel>> {
         Log.e("LocalDataSource___________________","${daoDatabase.getAll()}")
+
         lastUpdate = System.currentTimeMillis()
 
         try {
+
             delay(800)
 
             val rawCharacters = daoDatabase.getAll()
 
-            val charactersWithLocalImages = rawCharacters.map { character ->
+            val characters = rawCharacters.map { character ->
                 val localFile = File(context.filesDir, "${character.id}.jpg")
                 if (localFile.exists()) {
                     character.copy(image = localFile.absolutePath)
-                } else {
-                    character
-                }
+            } else {
+                character
             }
-            withContext(Dispatchers.Main) {
-                callback.onSuccess(charactersWithLocalImages)
-            }
+        }
+
+        return DataResult.Success(characters)
+
         } catch(e: Exception) {
-            callback.onError(Throwable("Error local data fetch: ${e.message}"))
+            return DataResult.Error("Error load from database")
+        }
+    }
+
         }
     }
 

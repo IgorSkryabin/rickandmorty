@@ -13,9 +13,18 @@ import javax.inject.Inject
 class ConnectivityManager @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) {
-    val observeNetworkStatus = callbackFlow<Boolean> {
+    val observeNetworkStatus = callbackFlow {
         val connectivityManager =
                 context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+        fun isNetworkAvailable(): Boolean {
+            val activeNetwork = connectivityManager.activeNetwork ?: return false
+            val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return false
+            return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }
+
+        trySend(isNetworkAvailable())
+
         val callback = object: ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 super.onAvailable(network)

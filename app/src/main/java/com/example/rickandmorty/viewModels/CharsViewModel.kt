@@ -2,8 +2,7 @@ package com.example.rickandmorty.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.rickandmorty.common.UseCase
-import com.example.rickandmorty.common.UseCaseHandler
+import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.domain.GetPosts
 import com.example.rickandmorty.models.CharacterModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,8 +17,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CharsViewModel @Inject constructor(
-    private val getPosts: GetPosts,
-    private val useCaseHandler: UseCaseHandler,
+    private val getPosts: GetPosts
 ): ViewModel() {
 
     private val mSearchField = MutableStateFlow("")
@@ -80,8 +78,8 @@ class CharsViewModel @Inject constructor(
 
     val unfilteredState: StateFlow<List<CharacterModel>> = mState.asStateFlow()
 
-    private val mStateErr = MutableStateFlow(Throwable(""))
-    val stateErr: StateFlow<Throwable> = mStateErr.asStateFlow()
+    private val mStateErr = MutableStateFlow("")
+    val stateErr: StateFlow<String> = mStateErr.asStateFlow()
 
     fun onRefresh() {
         viewModelScope.launch {
@@ -125,22 +123,18 @@ class CharsViewModel @Inject constructor(
     fun searchByTextField(text: String) {
         mSearchField.value = text
     }
-    private suspend fun getData() {
+    suspend fun getData() {
         mIsLoading.value = true
-        useCaseHandler.execute(
-            getPosts,
-            object : UseCase.UseCaseCallback<GetPosts.ResponseValue> {
-                override suspend fun onSuccess(responseValue: GetPosts.ResponseValue) {
-                    mState.value = responseValue.anValue
-                    mIsLoading.value = false
-                    mIsRefreshing.value = false
-                }
-                override fun onError(t: Throwable) {
-                    mStateErr.value = t
-                    mIsLoading.value = false
-                    mIsRefreshing.value = false
-                }
-            }
-        )
+
+        val result = getPosts.getData()
+
+        when(result) {
+            is DataResult.Success ->
+            mState.value = result.characters
+            is DataResult.Error ->
+            mStateErr.value = result.message
+        }
+        mIsLoading.value = false
+        mIsRefreshing.value = false
     }
 }
