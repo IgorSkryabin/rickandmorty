@@ -95,8 +95,6 @@ class MainActivity : ComponentActivity() {
 }
 
 val getSchwiftyFont = FontFamily(Font(R.font.get_schwifty))
-val tahomaFont = FontFamily(Font(R.font.tahoma))
-val causeFont = FontFamily(Font(R.font.cause))
 
 @Serializable
 object CharsListDest
@@ -156,7 +154,7 @@ fun CharactersList(
         unfilteredCharsList = unfilteredCharsList,
         isRefreshing = isRefreshing,
         isLoading = isLoading,
-        errorMsg = errorMsg.message.toString(),
+        errorMsg = errorMsg,
         onRefresh = { charsViewModel.onRefresh() },
         onSearch = { charsViewModel.searchByTextField(it) },
         onNavigateToCharInfo = onNavigateToCharInfo,
@@ -237,7 +235,7 @@ fun CharactersListScreen(
                     label = { Text(
                         text = "Search",
                         color = Color.White,
-                        fontFamily = tahomaFont
+                        fontFamily = getSchwiftyFont
                     ) },
                     modifier = Modifier.weight(1f),
                     colors = TextFieldDefaults.colors(
@@ -345,7 +343,7 @@ fun CharactersListScreen(
                                 Spacer(Modifier.height(20.dp))
                                 Text(
                                     "${charModel.name}",
-                                    fontFamily = causeFont,
+                                    fontFamily = getSchwiftyFont,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 )
@@ -365,7 +363,7 @@ fun CharactersListScreen(
                                     ) {
                                         Text(
                                             "${charModel.species}",
-                                            fontFamily = causeFont,
+                                            fontFamily = getSchwiftyFont,
                                             textAlign = TextAlign.End
                                         )
                                     }
@@ -381,7 +379,7 @@ fun CharactersListScreen(
                                     ) {
                                         Text(
                                             "${charModel.origin?.name}",
-                                            fontFamily = causeFont
+                                            fontFamily = getSchwiftyFont
                                         )
                                     }
                                 }
@@ -586,7 +584,7 @@ fun CharacterInfoScreen(
                 Text(
                     "${charModel.name}",
                     color = textColor,
-                    fontFamily = causeFont,
+                    fontFamily = getSchwiftyFont,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
             }
@@ -600,31 +598,31 @@ fun CharacterInfoScreen(
                 Text(
                     "Status: \n ${charModel.status}",
                     color = textColor,
-                    fontFamily = causeFont,
+                    fontFamily = getSchwiftyFont,
                     textAlign = textAlignCenter
                 )
                 Text(
                     "Species: \n ${charModel.species}",
                     color = textColor,
-                    fontFamily = causeFont,
+                    fontFamily = getSchwiftyFont,
                     textAlign = textAlignCenter
                 )
                 Text(
                     "Gender: \n ${charModel.gender}",
                     color = textColor,
-                    fontFamily = causeFont,
+                    fontFamily = getSchwiftyFont,
                     textAlign = textAlignCenter
                 )
                 Text(
                     "Origin: \n ${charModel.origin?.name}",
                     color = textColor,
-                    fontFamily = causeFont,
+                    fontFamily = getSchwiftyFont,
                     textAlign = textAlignCenter
                 )
                 Text(
                     "Location: \n ${charModel.location?.name}",
                     color = textColor,
-                    fontFamily = causeFont,
+                    fontFamily = getSchwiftyFont,
                     textAlign = textAlignCenter
                 )
             }
