@@ -12,5 +12,5 @@ interface DaoDatabase {
     suspend fun getAll(): List<CharacterModel>
 
     @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
-    suspend fun insertModel(character: CharacterModel)
+    suspend fun insertAll(character: List<CharacterModel>)
 }

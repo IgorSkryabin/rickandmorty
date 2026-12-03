@@ -3,7 +3,6 @@ package com.example.rickandmorty.di.modules
 import android.content.Context
 import androidx.room.Room
 import com.example.rickandmorty.common.ConnectivityManager
-import com.example.rickandmorty.dataSource.BaseDataSource
 import com.example.rickandmorty.dataSource.DataSourceRepo
 import com.example.rickandmorty.dataSource.local.AppDatabase
 import com.example.rickandmorty.dataSource.local.DaoDatabase
@@ -45,17 +44,7 @@ class AppModule {
     ): ConnectivityManager {
         return ConnectivityManager(context)
     }
-    @Singleton
-    @Provides
-    fun provideLocalDataSource(
-        daoDatabase: DaoDatabase,
-        @ApplicationContext context: Context
-    ): BaseDataSource {
-        return LocalDataSource(
-            daoDatabase,
-            context
-        )
-    }
+
     @Singleton
     @Provides
     fun provideDaoDatabase(@ApplicationContext context: Context): DaoDatabase {
@@ -66,15 +55,7 @@ class AppModule {
         ).build()
         return db.provideDaoDatabase()
     }
-    @Singleton
-    @Provides
-    fun provideRemoteDataSource(
-        remoteApi: RemoteApi
-    ): BaseDataSource {
-        return RemoteDataSource(
-            remoteApi
-        )
-    }
+
     @Singleton
     @Provides
     fun provideRetrofitApi(): RemoteApi {
