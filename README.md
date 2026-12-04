@@ -1,8 +1,11 @@
 # RickAndMorty
 An Android application for browsing characters from the Rick and Morty universe. Users can search for characters, apply multiple filters, view detailed character information, and access cached data offline
 
-<img src="assets/screenshot-main-page.jpg" alt="Main screen" width="300"><img src="assets/screenshot-search.jpg" alt="Search characters" width="300"><img src="assets/screenshot-character-info.jpg" alt="Character information" width="300">
-
+<p>
+<img src="assets/screenshot-main-page.jpg" alt="Main screen" width="300">
+<img src="assets/screenshot-search.jpg" alt="Search characters" width="300">
+<img src="assets/screenshot-character-info.jpg" alt="Character information" width="300">
+</p>
 ## ✨ Features
 * **Search & Multi-Criteria Filtering:** Display characters by writed name and selected parameters.
 * **Detailed Character Profiles:** Shows detailed information of characters.
