@@ -8,18 +8,18 @@ An Android application for browsing characters from the Rick and Morty universe.
 </p>
 
 ## ✨ Features
-* **Search & Multi-Criteria Filtering:** Display characters by writed name and selected parameters.
-* **Detailed Character Profiles:** Shows detailed information of characters.
+* **Search & Multi-Criteria Filtering:** Display characters by name and selected parameters.
+* **Detailed Character Profiles:** Shows detailed information about each character.
 * **Offline Support:** Caches data locally so users can browse without an internet connection.
 
 ## Tech Stack
 **Language:** Kotlin
-**Architecture:** MVVM + SOLID + Clean architecture
-**Acync & Concurrency:** Coroutines, Flow(network connectivity monitoring)
+**Architecture:** MVVM, SOLID, Clean architecture
+**Acynchronous programming:** Coroutines, Flow (network connectivity monitoring)
 **UI:** Jetpack Compose, Material Design 3
 **Networking:** Retrofit
 **Local Storage:** Room
-**Dedendency Injection:** Hilt
+**Dependency Injection:** Hilt
 
 ## Architecture
 UI → ViewModel → UseCase → Repository → DataSource
@@ -27,7 +27,7 @@ UI → ViewModel → UseCase → Repository → DataSource
 ## 🚀 Getting Started
 
 ### Prerequisites
-* Android Studio Ladybug (or newer)
+* Android Studio Panda 4 (or newer)
 * JDK 17+
 
 ### Installation
