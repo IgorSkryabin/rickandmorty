@@ -1,22 +1,34 @@
 # RickAndMorty
-This app has been created to display necessary by the user characters of Rick and Morty universe.
-Works with caching.
+An Android application for browsing characters from the Rick and Morty universe.
 
+<p>
 <img src="assets/screenshot-main-page.jpg" alt="Main screen" width="300">
-
-## Installation
-Clone the repository: `git clone https://github.com/IgorSkryabin/rickandmorty`
-
-## Usage
-Characters can be searched by name.
-
-<img src="assets/screenshot-search-characters.jpg" alt="Search characters" width="300">
-
-Check their information.
-
+<img src="assets/screenshot-search.jpg" alt="Search characters" width="300">
 <img src="assets/screenshot-character-info.jpg" alt="Character information" width="300">
+</p>
 
-Filtered by their parameters 
-such as Status, Gender, Species, Origin, Location.
+## ✨ Features
+* **Character Lookup:** Search and display characters by entering their name.
+* **Parameter Filtering:** Customize character results using selected attributes and filters.
+* **Detailed Character Profiles:** Shows detailed information of each character.
+* **Offline Support:** Caches data locally so users can browse without an internet connection.
 
-<img src="assets/screenshot-characters-filter.jpg" alt="Filter characters 1" width="300"> <img src="assets/screenshot-characters-filter-1.jpg" alt="Filter characters 2" width="300">
+## Tech Stack
+**Language:** Kotlin
+**Architecture:** MVVM + SOLID + Clean architecture
+**Acync & Concurrency:** Coroutines, Flow(network connectivity monitoring)
+**UI:** Jetpack Compose, Material Design 3
+**Networking:** Retrofit
+**Local Storage:** Room
+**Dedendency Injection:** Hilt
+
+## 🚀 Getting Started
+
+### Prerequisites
+* Android Studio Ladybug (or newer)
+* JDK 17+
+
+### Installation
+1. Clone the repository: `git clone https://github.com/IgorSkryabin/rickandmorty`
+2. Open the project in **Android Studio**.
+3. Sync Gradle and run the app on an emulator or physical device.
