@@ -2,6 +2,7 @@ package com.example.rickandmorty.di.modules
 
 import android.content.Context
 import androidx.room.Room
+import com.example.rickandmorty.domain.BaseRepository
 import com.example.rickandmorty.dataSource.ConnectivityManager
 import com.example.rickandmorty.dataSource.DataSourceRepo
 import com.example.rickandmorty.dataSource.local.AppDatabase
@@ -30,7 +31,7 @@ class AppModule {
         localDataSource: LocalDataSource,
         remoteDataSource: RemoteDataSource,
         connectivityManager: ConnectivityManager
-    ): DataSourceRepo {
+    ): BaseRepository {
         return DataSourceRepo(
             localDataSource,
             remoteDataSource,

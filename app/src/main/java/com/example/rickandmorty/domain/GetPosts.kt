@@ -2,12 +2,11 @@ package com.example.rickandmorty.domain
 
 import android.util.Log
 import com.example.rickandmorty.common.DataResult
-import com.example.rickandmorty.dataSource.DataSourceRepo
 import com.example.rickandmorty.models.CharacterModel
 import javax.inject.Inject
 
 class GetPosts @Inject constructor(
-    private val dataSourceRepo: DataSourceRepo,
+    private val dataSourceRepo: BaseRepository,
 ) {
     suspend fun getData() : DataResult<List<CharacterModel>> {
         Log.e("executeUseCase___________________","executeUseCase_______________")
