@@ -1,4 +1,4 @@
-package com.example.rickandmorty.common
+package com.example.rickandmorty.dataSource
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -20,7 +20,10 @@ class ConnectivityManager @Inject constructor(
         fun isNetworkAvailable(): Boolean {
             val activeNetwork = connectivityManager.activeNetwork ?: return false
             val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return false
-            return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
         }
 
         trySend(isNetworkAvailable())
@@ -28,16 +31,23 @@ class ConnectivityManager @Inject constructor(
         val callback = object: ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 super.onAvailable(network)
-                trySend(true)
+                trySend(isNetworkAvailable())
             }
             override fun onLost(network: Network) {
                 super.onLost(network)
-                trySend(false)
+                trySend(isNetworkAvailable())
+            }
+            override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
+                super.onCapabilitiesChanged(network, networkCapabilities)
+                trySend(isNetworkAvailable())
             }
         }
         val request = NetworkRequest.Builder()
-                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                .build()
+            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            .build()
         connectivityManager.registerNetworkCallback(request, callback)
         awaitClose {
             connectivityManager.unregisterNetworkCallback(callback)

@@ -2,7 +2,7 @@ package com.example.rickandmorty.di.modules
 
 import android.content.Context
 import androidx.room.Room
-import com.example.rickandmorty.common.ConnectivityManager
+import com.example.rickandmorty.dataSource.ConnectivityManager
 import com.example.rickandmorty.dataSource.DataSourceRepo
 import com.example.rickandmorty.dataSource.local.AppDatabase
 import com.example.rickandmorty.dataSource.local.DaoDatabase
