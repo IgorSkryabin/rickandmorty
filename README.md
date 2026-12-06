@@ -25,7 +25,7 @@ An Android application for browsing characters from the Rick and Morty universe.
 ## 🚀 Getting Started
 
 ### Prerequisites
-* Android Studio Ladybug (or newer)
+* Android Studio Panda 4 (or newer)
 * JDK 17+
 
 ### Installation
