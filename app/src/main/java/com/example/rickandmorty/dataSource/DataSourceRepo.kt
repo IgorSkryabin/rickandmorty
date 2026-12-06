@@ -3,6 +3,7 @@ package com.example.rickandmorty.dataSource
 import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.dataSource.local.LocalDataSource
 import com.example.rickandmorty.dataSource.remote.RemoteDataSource
+import com.example.rickandmorty.domain.BaseRepository
 import com.example.rickandmorty.models.CharacterModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,10 +18,10 @@ class DataSourceRepo @Inject constructor(
     private val localDataSource: LocalDataSource,
     private val remoteDataSource: RemoteDataSource,
     private val connectivityManager: ConnectivityManager
-) {
+): BaseRepository {
     private var isCacheDirty = false
     private val cacheTimeout = 5 * 60 * 1000
-    suspend fun getData() : DataResult<List<CharacterModel>> {
+    override suspend fun getData() : DataResult<List<CharacterModel>> {
 
         val isConnected = connectivityManager.observeNetworkStatus.first()
 
