@@ -11,6 +11,7 @@ import coil3.request.allowHardware
 import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.models.CharacterModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.io.File
 import java.io.FileOutputStream
@@ -28,8 +29,6 @@ class LocalDataSource @Inject constructor(
     suspend fun getData() : DataResult<List<CharacterModel>> {
         Log.e("LocalDataSource___________________","${daoDatabase.getAll()}")
 
-        lastUpdate = System.currentTimeMillis()
-
         try {
             delay(800.milliseconds)
 
@@ -46,7 +45,9 @@ class LocalDataSource @Inject constructor(
 
             return DataResult.Success(characters)
 
-        } catch(e: Exception) {
+        } catch(ce: CancellationException) {
+            throw ce
+        } catch(_: Exception) {
             return DataResult.Error("Error load from database")
         }
     }
