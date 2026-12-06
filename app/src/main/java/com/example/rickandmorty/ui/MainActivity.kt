@@ -133,9 +133,14 @@ fun RickAndMortyNavHost() {
         }
         composable<CharInfoDest> { backStackEntry ->
             val charInfoDest = backStackEntry.toRoute<CharInfoDest>()
+            val parentEntry = remember(backStackEntry) {
+                navController.getBackStackEntry<CharsListDest>()
+            }
+            val charsViewModel: CharsViewModel = hiltViewModel(parentEntry)
             CharacterInfo(
                 charInfoDest.charId,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                charsViewModel = charsViewModel
             )
         }
     }
@@ -522,7 +527,7 @@ fun CharacterInfo(
     onNavigateBack: () -> Unit = {},
     charsViewModel: CharsViewModel = hiltViewModel()
 ) {
-    val charsList by charsViewModel.state.collectAsState()
+    val charsList by charsViewModel.unfilteredState.collectAsState()
     val charModel = charsList.find { it.id == charId }
     if (charModel != null) {
         CharacterInfoScreen(charModel, onNavigateBack)
