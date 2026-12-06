@@ -1,6 +1,5 @@
 package com.example.rickandmorty.dataSource
 
-import com.example.rickandmorty.common.ConnectivityManager
 import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.dataSource.local.LocalDataSource
 import com.example.rickandmorty.dataSource.remote.RemoteDataSource
