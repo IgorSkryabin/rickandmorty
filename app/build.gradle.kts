@@ -11,6 +11,10 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+ksp {
+    arg("moshi.generateNullSafeJsonAdapters", "true")
+}
+
 android {
     namespace = "com.example.rickandmorty"
     compileSdk {

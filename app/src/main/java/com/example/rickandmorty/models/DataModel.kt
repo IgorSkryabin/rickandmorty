@@ -4,13 +4,16 @@ import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.squareup.moshi.JsonClass
 import kotlinx.serialization.Serializable
 
+@JsonClass(generateAdapter = true)
 data class DataModel(
     val info: PageInfo? = PageInfo(),
     val results: List<CharacterModel>? = mutableListOf()
 )
 
+@JsonClass(generateAdapter = true)
 data class PageInfo(
     val count: Int? = null,
     val pages: Int? = null,
@@ -19,6 +22,7 @@ data class PageInfo(
     val results: List<CharacterModel> = listOf()
 )
 
+@JsonClass(generateAdapter = true)
 @Serializable
 @Entity(tableName = "characters")
 data class CharacterModel(
@@ -34,14 +38,16 @@ data class CharacterModel(
     @ColumnInfo("episode") val episode: List<String> = listOf(),
     @ColumnInfo("url") val url: String? = null,
     @ColumnInfo("created") val created: String? = null,
-    )
+)
 
+@JsonClass(generateAdapter = true)
 @Serializable
 data class Origin(
     @ColumnInfo("origin") val name: String? = null,
     @ColumnInfo("origin url") val url: String? = null,
 )
 
+@JsonClass(generateAdapter = true)
 @Serializable
 data class Location(
     @ColumnInfo("location") val name: String? = null,
