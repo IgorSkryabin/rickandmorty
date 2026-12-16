@@ -11,10 +11,6 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
-ksp {
-    arg("moshi.generateNullSafeJsonAdapters", "true")
-}
-
 android {
     namespace = "com.example.rickandmorty"
     compileSdk {
@@ -64,10 +60,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     // Retrofit
     implementation(libs.retrofit)
-    implementation(libs.converter.moshi)
-    // Moshi
-    implementation(libs.moshi.kotlin)
-    ksp(libs.moshi.kotlin.codegen)
+    implementation(libs.converter.kotlinx.serialization)
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
     // OkHttp logging

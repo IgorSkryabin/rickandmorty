@@ -1,14 +1,13 @@
 package com.example.rickandmorty.dataSource.remote
 
-import com.squareup.moshi.JsonClass
 import kotlinx.serialization.Serializable
 
-@JsonClass(generateAdapter = true)
+@Serializable
 data class ModelDto(
     val info: PageInfo? = PageInfo(),
     val results: List<CharacterDto>? = mutableListOf()
 )
-@JsonClass(generateAdapter = true)
+@Serializable
 data class PageInfo(
     val count: Int? = null,
     val pages: Int? = null,
@@ -16,7 +15,6 @@ data class PageInfo(
     val prev: String? = null,
     val results: List<CharacterDto> = listOf()
 )
-@JsonClass(generateAdapter = true)
 @Serializable
 data class CharacterDto(
     val id: Int? = null,
@@ -32,13 +30,11 @@ data class CharacterDto(
     val url: String? = null,
     val created: String? = null,
 )
-@JsonClass(generateAdapter = true)
 @Serializable
 data class OriginDto(
     val name: String? = null,
     val url: String? = null,
 )
-@JsonClass(generateAdapter = true)
 @Serializable
 data class LocationDto(
     val name: String? = null,
