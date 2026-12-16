@@ -63,14 +63,18 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.example.rickandmorty.R
 import com.example.rickandmorty.models.CharacterModel
 import com.example.rickandmorty.models.Location
@@ -296,11 +300,13 @@ fun CharactersListScreen(
                         Card(
                             colors = CardDefaults
                                 .cardColors(
-                                    containerColor = colorResource(R.color.greenDarkEmerald),
+                                    containerColor = colorResource(R.color.lacosteGreen),
                                     contentColor = Color.White
                                 ),
-                            shape = RoundedCornerShape(35.dp),
-                            modifier = Modifier.width(180.dp).wrapContentHeight(),
+                            shape = RoundedCornerShape(25.dp),
+                            modifier = Modifier
+                                .width(180.dp)
+                                .wrapContentHeight(),
                             onClick = { onNavigateToCharInfo(charModel.id) }
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -314,16 +320,22 @@ fun CharactersListScreen(
                                             contentScale = ContentScale.Crop
                                         )
                                     } else {
-                                        val localFile = File(
-                                            LocalContext.current.filesDir,
+
+                                        val context = LocalContext.current
+
+                                        val localImageFile = File(
+                                            context.filesDir,
                                             "${charModel.id}.jpg"
                                         )
                                         AsyncImage(
-                                            model =
-                                            if (localFile.exists())
-                                                localFile
-                                            else
-                                                charModel.image,
+                                            model = ImageRequest
+                                                .Builder(context)
+                                                .data(if (localImageFile.exists())
+                                                    localImageFile
+                                                else
+                                                    charModel.image
+                                                ).crossfade(true)
+                                                .build(),
                                             contentDescription = "This is ${charModel.name}",
                                             modifier = Modifier.height(180.dp),
                                             contentScale = ContentScale.Crop
@@ -350,7 +362,7 @@ fun CharactersListScreen(
                                         )
                                     }
                                 }
-                                Spacer(Modifier.height(20.dp))
+                                Spacer(Modifier.height(10.dp))
                                 Text(
                                     "${charModel.name}",
                                     fontFamily = causeFont,
@@ -361,7 +373,8 @@ fun CharactersListScreen(
                                 Row(
                                     Modifier
                                         .align(Alignment.CenterHorizontally)
-                                        .fillMaxWidth(),
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -374,7 +387,10 @@ fun CharactersListScreen(
                                         Text(
                                             "${charModel.species}",
                                             fontFamily = causeFont,
-                                            textAlign = TextAlign.End
+                                            textAlign = TextAlign.End,
+                                            fontSize = 15.sp,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
 
@@ -389,11 +405,14 @@ fun CharactersListScreen(
                                     ) {
                                         Text(
                                             "${charModel.origin?.name}",
-                                            fontFamily = causeFont
+                                            fontFamily = causeFont,
+                                            fontSize = 15.sp,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
-                                Spacer(Modifier.height(20.dp))
+                                Spacer(Modifier.height(10.dp))
                             }
                         }
                     }
@@ -402,7 +421,7 @@ fun CharactersListScreen(
                     refreshing = isRefreshing,
                     state = pullRefreshState,
                     modifier = Modifier.align(Alignment.TopCenter),
-                    backgroundColor = colorResource(R.color.greenDarkEmerald),
+                    backgroundColor = colorResource(R.color.lacosteGreen),
                     contentColor = Color.White
                 )
             }
@@ -429,7 +448,7 @@ fun FilterBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = colorResource(R.color.greenDarkEmerald),
+        containerColor = colorResource(R.color.lacosteGreen),
         contentColor = Color.White
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {

@@ -8,6 +8,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="greenVeryDark">#001500</color>
+    <color name="lacosteGreen">#004526</color>
     <color name="greenDarkEmerald">#1E5631</color>
     <color name="greenDark">#023020</color>
 </resources>

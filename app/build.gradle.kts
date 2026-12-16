@@ -18,7 +18,7 @@ ksp {
 android {
     namespace = "com.example.rickandmorty"
     compileSdk {
-        version = release(36) {
+        version = release(37) {
             minorApiLevel = 1
         }
     }
@@ -57,6 +57,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     // Compose Material
     implementation(libs.androidx.compose.material)
+    implementation(libs.androidx.compose.ui.text)
     // Compose Navigation
     implementation(libs.androidx.navigation.compose)
     // Compose ViewModel
