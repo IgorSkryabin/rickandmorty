@@ -76,9 +76,6 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.example.rickandmorty.R
-import com.example.rickandmorty.models.CharacterModel
-import com.example.rickandmorty.models.Location
-import com.example.rickandmorty.models.Origin
 import com.example.rickandmorty.ui.theme.RickAndMortyTheme
 import com.example.rickandmorty.viewModels.CharsViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -109,15 +106,15 @@ object CharsListDest
 data class CharInfoDest(val charId: Int? = null)
 
 private val aChar =
-    CharacterModel(
+    ModelUI(
         0,
         "name of person",
         "status",
         "species",
         "type",
         "gender",
-        Origin("origin", "url"),
-        Location("location", "url"),
+        OriginUI("Earth (Replacement Dimension)", "url"),
+        LocationUI("location", "url"),
         "image",
         listOf(),
         "url",
@@ -189,8 +186,8 @@ fun CharactersList(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun CharactersListScreen(
-    charsList: List<CharacterModel> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
-    unfilteredCharsList: List<CharacterModel> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
+    charsList: List<ModelUI> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
+    unfilteredCharsList: List<ModelUI> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
     isRefreshing: Boolean = false,
     isLoading: Boolean = false,
     errorMsg: String = "",
@@ -442,7 +439,7 @@ fun FilterBottomSheet(
     onFilterSelected: (String, String?) -> Unit = { _, _ -> },
     onClearFilters: () -> Unit = {},
     onDismiss: () -> Unit = {},
-    unfilteredCharsList: List<CharacterModel> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
+    unfilteredCharsList: List<ModelUI> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
 ) {
     val sheetState = rememberModalBottomSheetState()
     ModalBottomSheet(
@@ -558,7 +555,7 @@ fun CharacterInfo(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterInfoScreen(
-    charModel: CharacterModel = aChar,
+    charModel: ModelUI = aChar,
     onNavigateBack: () -> Unit = {},
 ) {
     Scaffold(

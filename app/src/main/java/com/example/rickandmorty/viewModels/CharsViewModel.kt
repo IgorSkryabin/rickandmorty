@@ -4,7 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.domain.GetCharactersUseCase
-import com.example.rickandmorty.models.CharacterModel
+import com.example.rickandmorty.ui.ModelUI
+import com.example.rickandmorty.ui.toPresentation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,8 +34,8 @@ class CharsViewModel @Inject constructor(
     private val mFilterOrigin = MutableStateFlow<String?>(null)
     private val mFilterLocation = MutableStateFlow<String?>(null)
 
-    private val mState = MutableStateFlow<List<CharacterModel>>(emptyList())
-    val state: StateFlow<List<CharacterModel>> = combine(
+    private val mState = MutableStateFlow<List<ModelUI>>(emptyList())
+    val state: StateFlow<List<ModelUI>> = combine(
         mState,
         searchField,
         mFilterStatus,
@@ -44,7 +45,7 @@ class CharsViewModel @Inject constructor(
         mFilterLocation,
     ) { args: Array<Any?> ->
 
-        var filteredList = args[0] as List<CharacterModel>
+        var filteredList = args[0] as List<ModelUI>
         var searchField = args[1] as String
         var statusFilter = args[2] as String?
         var genderFilter = args[3] as String?
@@ -76,7 +77,7 @@ class CharsViewModel @Inject constructor(
         emptyList()
     )
 
-    val unfilteredState: StateFlow<List<CharacterModel>> = mState.asStateFlow()
+    val unfilteredState: StateFlow<List<ModelUI>> = mState.asStateFlow()
 
     private val mStateErr = MutableStateFlow("")
     val stateErr: StateFlow<String> = mStateErr.asStateFlow()
@@ -130,7 +131,7 @@ class CharsViewModel @Inject constructor(
 
         when(result) {
             is DataResult.Success ->
-            mState.value = result.characters
+            mState.value = result.modelsList.toPresentation()
             is DataResult.Error ->
             mStateErr.value = result.message
         }

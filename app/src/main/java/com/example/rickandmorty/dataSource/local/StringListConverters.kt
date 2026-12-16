@@ -1,4 +1,4 @@
-package com.example.rickandmorty.models.converters
+package com.example.rickandmorty.dataSource.local
 
 import androidx.room.TypeConverter
 

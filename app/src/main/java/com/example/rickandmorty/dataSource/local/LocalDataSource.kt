@@ -9,7 +9,6 @@ import coil3.asDrawable
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import com.example.rickandmorty.common.DataResult
-import com.example.rickandmorty.models.CharacterModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -26,7 +25,7 @@ class LocalDataSource @Inject constructor(
 
     var lastUpdate: Long = 0
 
-    suspend fun getData() : DataResult<List<CharacterModel>> {
+    suspend fun getData() : DataResult<List<ModelEntity>> {
         Log.e("LocalDataSource___________________","${daoDatabase.getAll()}")
 
         try {
@@ -52,13 +51,13 @@ class LocalDataSource @Inject constructor(
         }
     }
 
-    suspend fun saveAll(result: DataResult.Success<List<CharacterModel>>) {
-        daoDatabase.insertAll(result.characters)
+    suspend fun saveAll(result: DataResult.Success<List<ModelEntity>>) {
+        daoDatabase.insertAll(result.modelsList)
         lastUpdate = System.currentTimeMillis()
-        saveImage(result.characters)
+        saveImage(result.modelsList)
     }
 
-    suspend fun saveImage(characters: List<CharacterModel>) {
+    suspend fun saveImage(characters: List<ModelEntity>) {
 
         val loader = ImageLoader(context)
 

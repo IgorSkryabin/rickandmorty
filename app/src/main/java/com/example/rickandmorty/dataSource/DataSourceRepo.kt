@@ -4,7 +4,7 @@ import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.dataSource.local.LocalDataSource
 import com.example.rickandmorty.dataSource.remote.RemoteDataSource
 import com.example.rickandmorty.domain.BaseRepository
-import com.example.rickandmorty.models.CharacterModel
+import com.example.rickandmorty.domain.ModelDomain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -21,13 +21,18 @@ class DataSourceRepo @Inject constructor(
 ): BaseRepository {
     private var isCacheDirty = false
     private val cacheTimeout = 5 * 60 * 1000
-    override suspend fun getData() : DataResult<List<CharacterModel>> {
+    override suspend fun getData() : DataResult<List<ModelDomain>> {
 
         val isConnected = connectivityManager.observeNetworkStatus.first()
 
         if (!isConnected) {
             return withContext(Dispatchers.IO) {
-                localDataSource.getData()
+                val local = localDataSource.getData()
+                val result: DataResult<List<ModelDomain>> = when(local) {
+                    is DataResult.Success -> DataResult.Success(local.modelsList.toDomain())
+                    is DataResult.Error -> local
+                }
+                return@withContext result
             }
         }
 
@@ -38,17 +43,21 @@ class DataSourceRepo @Inject constructor(
 
             val localData = localDataSource.getData()
 
-            if (localData is DataResult.Success && localData.characters.isNotEmpty() && !isCacheDirty) {
-                localData
+            if (localData is DataResult.Success && localData.modelsList.isNotEmpty() && !isCacheDirty) {
+                DataResult.Success(localData.modelsList.toDomain())
             } else {
                 val remoteData = remoteDataSource.getData()
                 if (remoteData is DataResult.Success) {
                     CoroutineScope(Dispatchers.IO).launch {
-                        rewriteLocalStorage(remoteData)
+                        rewriteLocalStorage(DataResult.Success(remoteData.modelsList.toDomain()))
                         isCacheDirty = false
                     }
                 }
-                remoteData
+                val result: DataResult<List<ModelDomain>> = when(remoteData) {
+                    is DataResult.Success -> DataResult.Success(remoteData.modelsList.toDomain())
+                    is DataResult.Error -> remoteData
+                }
+                result
             }
         }
     }
@@ -56,7 +65,7 @@ class DataSourceRepo @Inject constructor(
         isCacheDirty = System.currentTimeMillis() - localDataSource.lastUpdate > cacheTimeout
     }
 
-    suspend fun rewriteLocalStorage(result: DataResult.Success<List<CharacterModel>>) {
-        localDataSource.saveAll(result)
+    suspend fun rewriteLocalStorage(result: DataResult.Success<List<ModelDomain>>) {
+        localDataSource.saveAll(DataResult.Success(result.modelsList.toEntity()))
     }
 }
