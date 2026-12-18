@@ -108,9 +108,9 @@ data class CharInfoDest(val charId: Int? = null)
 private val aChar =
     ModelUI(
         0,
-        "name of person",
+        "name of character",
         "status",
-        "species",
+        "speciesspecies species",
         "type",
         "gender",
         OriginUI("Earth (Replacement Dimension)", "url"),
@@ -154,18 +154,14 @@ fun CharactersList(
     charsViewModel: CharsViewModel,
     onNavigateToCharInfo: (charId: Int?) -> Unit = {}
 ) {
-    val charsList by charsViewModel.state.collectAsState()
-    val unfilteredCharsList by charsViewModel.unfilteredState.collectAsState()
-    val errorMsg by charsViewModel.stateErr.collectAsState()
+    val uiState by charsViewModel.state.collectAsState()
+    val unfilteredUiState by charsViewModel.unfilteredState.collectAsState()
     val isRefreshing by charsViewModel.isRefreshing.collectAsState()
-    val isLoading by charsViewModel.isLoading.collectAsState()
 
     CharactersListScreen(
-        charsList = charsList,
-        unfilteredCharsList = unfilteredCharsList,
+        uiState = uiState,
+        unfilteredUiState = unfilteredUiState,
         isRefreshing = isRefreshing,
-        isLoading = isLoading,
-        errorMsg = errorMsg,
         onRefresh = { charsViewModel.onRefresh() },
         onSearch = { charsViewModel.searchByTextField(it) },
         onNavigateToCharInfo = onNavigateToCharInfo,
@@ -186,11 +182,9 @@ fun CharactersList(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun CharactersListScreen(
-    charsList: List<ModelUI> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
-    unfilteredCharsList: List<ModelUI> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
+    uiState: UiState = UiState.Success(listOf(aChar, aChar, aChar, aChar, aChar, aChar)),
+    unfilteredUiState: UiState = UiState.Success(listOf(aChar, aChar, aChar, aChar, aChar, aChar)),
     isRefreshing: Boolean = false,
-    isLoading: Boolean = false,
-    errorMsg: String = "",
     onRefresh: () -> Unit = {},
     onSearch: (String) -> Unit = {},
     onNavigateToCharInfo: (charId: Int?) -> Unit = {},
@@ -229,7 +223,7 @@ fun CharactersListScreen(
                 onFilterSelected = onFilter,
                 onClearFilters = onClearFilters,
                 onDismiss = { showFilters = false },
-                unfilteredCharsList = unfilteredCharsList,
+                unfilteredUiState = unfilteredUiState,
             )
         }
         Column(
@@ -274,142 +268,158 @@ fun CharactersListScreen(
                     .pullRefresh(pullRefreshState),
                 contentAlignment = Alignment.Center
             ) {
-                if (isLoading) {
-                    CircularProgressIndicator(color = Color.Green)
-                }
-                if (charsList.isEmpty() && errorMsg.isNotBlank()) {
-                    Row(Modifier.padding(horizontal = 5.dp)) {
-                        Text(
-                            text = errorMsg,
-                            color = Color.White,
-                            fontFamily = tahomaFont,
-                            textAlign = TextAlign.Center
-                        )
+                when (uiState) {
+                    is UiState.Loading -> {
+                        CircularProgressIndicator(color = Color.Green)
                     }
-                }
-                LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(2),
-                    verticalItemSpacing = 5.dp,
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(charsList) { charModel ->
-                        Card(
-                            colors = CardDefaults
-                                .cardColors(
-                                    containerColor = colorResource(R.color.lacosteGreen),
-                                    contentColor = Color.White
-                                ),
-                            shape = RoundedCornerShape(25.dp),
-                            modifier = Modifier
-                                .width(180.dp)
-                                .wrapContentHeight(),
-                            onClick = { onNavigateToCharInfo(charModel.id) }
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Box(contentAlignment = Alignment.BottomEnd) {
-                                    if (LocalInspectionMode.current) {
-                                        Image(
-                                            painter =
-                                                painterResource(R.drawable.rick_and_morty_prev),
-                                            contentDescription = "This is ${charModel.name}",
-                                            modifier = Modifier.height(180.dp),
-                                            contentScale = ContentScale.Crop
-                                        )
-                                    } else {
-
-                                        val context = LocalContext.current
-
-                                        val localImageFile = File(
-                                            context.filesDir,
-                                            "${charModel.id}.jpg"
-                                        )
-                                        AsyncImage(
-                                            model = ImageRequest
-                                                .Builder(context)
-                                                .data(if (localImageFile.exists())
-                                                    localImageFile
-                                                else
-                                                    charModel.image
-                                                ).crossfade(true)
-                                                .build(),
-                                            contentDescription = "This is ${charModel.name}",
-                                            modifier = Modifier.height(180.dp),
-                                            contentScale = ContentScale.Crop
-                                        )
-                                    }
-                                    Box(
-                                        Modifier
-                                            .size(40.dp, 20.dp)
-                                            .background(
-                                                color = colorResource(R.color.greenDark),
-                                                shape = RoundedCornerShape(topStart = 15.dp)
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Box(
-                                            Modifier.padding(end = 10.dp).size(10.dp).background(
-                                                shape = CircleShape,
-                                                color = when (charModel.status?.lowercase()) {
-                                                    "alive" -> Color.Green
-                                                    "dead" -> Color.Red
-                                                    else -> Color.Gray
-                                                }
-                                            )
-                                        )
-                                    }
-                                }
-                                Spacer(Modifier.height(10.dp))
+                    is UiState.Error -> {
+                        Row(Modifier.padding(horizontal = 5.dp)) {
+                            Text(
+                                text = uiState.message,
+                                color = Color.White,
+                                fontFamily = tahomaFont,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                    is UiState.Success -> {
+                        val charsList = uiState.models
+                        if (charsList.isEmpty()) {
+                            Row(Modifier.padding(horizontal = 5.dp)) {
                                 Text(
-                                    "${charModel.name}",
-                                    fontFamily = causeFont,
-                                    fontWeight = FontWeight.Bold,
+                                    text = "No characters found",
+                                    color = Color.White,
+                                    fontFamily = tahomaFont,
                                     textAlign = TextAlign.Center
                                 )
-                                Spacer(Modifier.height(10.dp))
-                                Row(
-                                    Modifier
-                                        .align(Alignment.CenterHorizontally)
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 10.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .weight(1f),
-                                        horizontalArrangement = Arrangement.End
+                            }
+                        } else {
+                            LazyVerticalStaggeredGrid(
+                                columns = StaggeredGridCells.Fixed(2),
+                                verticalItemSpacing = 5.dp,
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                items(charsList) { charModel ->
+                                    Card(
+                                        colors = CardDefaults
+                                            .cardColors(
+                                                containerColor = colorResource(R.color.lacosteGreen),
+                                                contentColor = Color.White
+                                            ),
+                                        shape = RoundedCornerShape(35.dp),
+                                        modifier = Modifier
+                                            .width(180.dp)
+                                            .wrapContentHeight(),
+                                        onClick = { onNavigateToCharInfo(charModel.id) }
                                     ) {
-                                        Text(
-                                            "${charModel.species}",
-                                            fontFamily = causeFont,
-                                            textAlign = TextAlign.End,
-                                            fontSize = 15.sp,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Box(contentAlignment = Alignment.BottomEnd) {
+                                                if (LocalInspectionMode.current) {
+                                                    Image(
+                                                        painter =
+                                                            painterResource(R.drawable.rick_and_morty_prev),
+                                                        contentDescription = "This is ${charModel.name}",
+                                                        modifier = Modifier.height(180.dp),
+                                                        contentScale = ContentScale.Crop
+                                                    )
+                                                } else {
 
-                                    Text(
-                                        "|",
-                                        modifier = Modifier.padding(horizontal = 3.dp)
-                                    )
-                                    Row(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .weight(1f)
-                                    ) {
-                                        Text(
-                                            "${charModel.origin?.name}",
-                                            fontFamily = causeFont,
-                                            fontSize = 15.sp,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                                                    val context = LocalContext.current
+
+                                                    val localImageFile = File(
+                                                        context.filesDir,
+                                                        "${charModel.id}.jpg"
+                                                    )
+                                                    AsyncImage(
+                                                        model = ImageRequest
+                                                            .Builder(context)
+                                                            .data(if (localImageFile.exists())
+                                                                localImageFile
+                                                            else
+                                                                charModel.image
+                                                            ).crossfade(true)
+                                                            .build(),
+                                                        contentDescription = "This is ${charModel.name}",
+                                                        modifier = Modifier.height(180.dp),
+                                                        contentScale = ContentScale.Crop
+                                                    )
+                                                }
+                                                Box(
+                                                    Modifier
+                                                        .size(40.dp, 20.dp)
+                                                        .background(
+                                                            color = colorResource(R.color.greenDark),
+                                                            shape = RoundedCornerShape(topStart = 15.dp)
+                                                        ),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Box(
+                                                        Modifier.padding(end = 10.dp).size(10.dp).background(
+                                                            shape = CircleShape,
+                                                            color = when (charModel.status?.lowercase()) {
+                                                                "alive" -> Color.Green
+                                                                "dead" -> Color.Red
+                                                                else -> Color.Gray
+                                                            }
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                            Spacer(Modifier.height(10.dp))
+                                            Text(
+                                                "${charModel.name}",
+                                                fontFamily = causeFont,
+                                                fontWeight = FontWeight.Bold,
+                                                textAlign = TextAlign.Center
+                                            )
+                                            Spacer(Modifier.height(10.dp))
+                                            Row(
+                                                Modifier
+                                                    .align(Alignment.CenterHorizontally)
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 10.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Row(
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .weight(1f),
+                                                    horizontalArrangement = Arrangement.End
+                                                ) {
+                                                    Text(
+                                                        "${charModel.species}",
+                                                        fontFamily = causeFont,
+                                                        textAlign = TextAlign.End,
+                                                        fontSize = 15.sp,
+                                                        maxLines = 2,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+
+                                                Text(
+                                                    "|",
+                                                    modifier = Modifier.padding(horizontal = 3.dp)
+                                                )
+                                                Row(
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .weight(1f)
+                                                ) {
+                                                    Text(
+                                                        "${charModel.origin?.name}",
+                                                        fontFamily = causeFont,
+                                                        fontSize = 15.sp,
+                                                        maxLines = 2,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                            }
+                                            Spacer(Modifier.height(10.dp))
+                                        }
                                     }
                                 }
-                                Spacer(Modifier.height(10.dp))
                             }
                         }
                     }
@@ -439,9 +449,10 @@ fun FilterBottomSheet(
     onFilterSelected: (String, String?) -> Unit = { _, _ -> },
     onClearFilters: () -> Unit = {},
     onDismiss: () -> Unit = {},
-    unfilteredCharsList: List<ModelUI> = listOf(aChar, aChar, aChar, aChar, aChar, aChar),
+    unfilteredUiState: UiState = UiState.Success(listOf(aChar, aChar, aChar, aChar, aChar, aChar)),
 ) {
     val sheetState = rememberModalBottomSheetState()
+    val unfilteredCharsList = (unfilteredUiState as? UiState.Success)?.models ?: emptyList()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -545,7 +556,8 @@ fun CharacterInfo(
     charsViewModel: CharsViewModel,
     onNavigateBack: () -> Unit = {}
 ) {
-    val charsList by charsViewModel.unfilteredState.collectAsState()
+    val uiState by charsViewModel.unfilteredState.collectAsState()
+    val charsList = (uiState as? UiState.Success)?.models ?: emptyList()
     val charModel = charsList.find { it.id == charId }
     if (charModel != null) {
         CharacterInfoScreen(charModel, onNavigateBack)
@@ -679,4 +691,3 @@ fun FilterBottomSheetPreview() {
         FilterBottomSheet()
     }
 }
-

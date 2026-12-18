@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.domain.GetCharactersUseCase
-import com.example.rickandmorty.ui.ModelUI
+import com.example.rickandmorty.ui.UiState
 import com.example.rickandmorty.ui.toPresentation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +25,6 @@ class CharsViewModel @Inject constructor(
     val searchField: StateFlow<String> = mSearchField.asStateFlow()
     private val mIsRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = mIsRefreshing.asStateFlow()
-    private val mIsLoading = MutableStateFlow(true)
-    val isLoading: StateFlow<Boolean> = mIsLoading.asStateFlow()
 
     private val mFilterStatus = MutableStateFlow<String?>(null)
     private val mFilterGender = MutableStateFlow<String?>(null)
@@ -34,8 +32,8 @@ class CharsViewModel @Inject constructor(
     private val mFilterOrigin = MutableStateFlow<String?>(null)
     private val mFilterLocation = MutableStateFlow<String?>(null)
 
-    private val mState = MutableStateFlow<List<ModelUI>>(emptyList())
-    val state: StateFlow<List<ModelUI>> = combine(
+    private val mState = MutableStateFlow<UiState>(UiState.Loading)
+    val state: StateFlow<UiState> = combine(
         mState,
         searchField,
         mFilterStatus,
@@ -44,43 +42,44 @@ class CharsViewModel @Inject constructor(
         mFilterOrigin,
         mFilterLocation,
     ) { args: Array<Any?> ->
+        val uiState = args[0] as UiState
+        val searchField = args[1] as String
+        val statusFilter = args[2] as String?
+        val genderFilter = args[3] as String?
+        val speciesFilter = args[4] as String?
+        val originFilter = args[5] as String?
+        val locationFilter = args[6] as String?
 
-        var filteredList = args[0] as List<ModelUI>
-        var searchField = args[1] as String
-        var statusFilter = args[2] as String?
-        var genderFilter = args[3] as String?
-        var speciesFilter = args[4] as String?
-        var originFilter = args[5] as String?
-        var locationFilter = args[6] as String?
+        when (uiState) {
+            is UiState.Loading -> UiState.Loading
+            is UiState.Error -> uiState
+            is UiState.Success -> {
+                val filtered = uiState.models.filter { char ->
+                    val matchesQuery = searchField.isBlank() ||
+                            char.name?.lowercase()?.contains(searchField.lowercase()) == true
+                    val matchesStatus = statusFilter == null ||
+                            char.status.equals(statusFilter, ignoreCase = true)
+                    val matchesGender = genderFilter == null ||
+                            char.gender.equals(genderFilter, ignoreCase = true)
+                    val matchesSpecies = speciesFilter == null ||
+                            char.species.equals(speciesFilter, ignoreCase = true)
+                    val matchesOrigin = originFilter == null ||
+                            char.origin?.name.equals(originFilter, ignoreCase = true)
+                    val matchesLocation = locationFilter == null ||
+                            char.location?.name.equals(locationFilter, ignoreCase = true)
 
-
-        filteredList.filter { char ->
-
-            val matchesQuery = searchField.isBlank() ||
-                    char.name?.lowercase()?.contains(searchField.lowercase()) == true
-            val matchesStatus = statusFilter == null ||
-                    char.status.equals(statusFilter, ignoreCase = true)
-            val matchesGender = genderFilter == null ||
-                    char.gender.equals(genderFilter, ignoreCase = true)
-            val matchesSpecies = speciesFilter == null ||
-                    char.species.equals(speciesFilter, ignoreCase = true)
-            val matchesOrigin = originFilter == null ||
-                    char.origin?.name.equals(originFilter, ignoreCase = true)
-            val matchesLocation = locationFilter == null ||
-                    char.location?.name.equals(locationFilter, ignoreCase = true)
-
-            matchesQuery && matchesStatus && matchesGender && matchesSpecies && matchesOrigin && matchesLocation
+                    matchesQuery && matchesStatus && matchesGender && matchesSpecies && matchesOrigin && matchesLocation
+                }
+                UiState.Success(filtered)
+            }
         }
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
-        emptyList()
+        UiState.Loading
     )
 
-    val unfilteredState: StateFlow<List<ModelUI>> = mState.asStateFlow()
-
-    private val mStateErr = MutableStateFlow("")
-    val stateErr: StateFlow<String> = mStateErr.asStateFlow()
+    val unfilteredState: StateFlow<UiState> = mState.asStateFlow()
 
     fun onRefresh() {
         viewModelScope.launch {
@@ -124,18 +123,19 @@ class CharsViewModel @Inject constructor(
     fun searchByTextField(text: String) {
         mSearchField.value = text
     }
+
     suspend fun getData() {
-        mIsLoading.value = true
+
+        if(!isRefreshing.value) mState.value = UiState.Loading
 
         val result = getCharactersUseCase.getData()
 
         when(result) {
             is DataResult.Success ->
-            mState.value = result.modelsList.toPresentation()
+                mState.value = UiState.Success(result.modelsList.toPresentation())
             is DataResult.Error ->
-            mStateErr.value = result.message
+                mState.value = UiState.Error(result.message)
         }
-        mIsLoading.value = false
         mIsRefreshing.value = false
     }
 }
