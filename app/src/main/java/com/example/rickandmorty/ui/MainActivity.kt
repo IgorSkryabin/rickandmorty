@@ -45,7 +45,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +67,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -154,9 +154,9 @@ fun CharactersList(
     charsViewModel: CharsViewModel,
     onNavigateToCharInfo: (charId: Int?) -> Unit = {}
 ) {
-    val uiState by charsViewModel.state.collectAsState()
-    val unfilteredUiState by charsViewModel.unfilteredState.collectAsState()
-    val isRefreshing by charsViewModel.isRefreshing.collectAsState()
+    val uiState by charsViewModel.state.collectAsStateWithLifecycle()
+    val unfilteredUiState by charsViewModel.unfilteredState.collectAsStateWithLifecycle()
+    val isRefreshing by charsViewModel.isRefreshing.collectAsStateWithLifecycle()
 
     CharactersListScreen(
         uiState = uiState,
@@ -556,7 +556,7 @@ fun CharacterInfo(
     charsViewModel: CharsViewModel,
     onNavigateBack: () -> Unit = {}
 ) {
-    val uiState by charsViewModel.unfilteredState.collectAsState()
+    val uiState by charsViewModel.unfilteredState.collectAsStateWithLifecycle()
     val charsList = (uiState as? UiState.Success)?.models ?: emptyList()
     val charModel = charsList.find { it.id == charId }
     if (charModel != null) {
