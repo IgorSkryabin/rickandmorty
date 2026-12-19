@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -341,7 +342,9 @@ fun CharactersListScreen(
                                                             ).crossfade(true)
                                                             .build(),
                                                         contentDescription = "This is ${charModel.name}",
-                                                        modifier = Modifier.height(180.dp),
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .aspectRatio(1f),
                                                         contentScale = ContentScale.Crop
                                                     )
                                                 }
