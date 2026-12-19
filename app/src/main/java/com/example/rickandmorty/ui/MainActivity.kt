@@ -158,6 +158,7 @@ fun CharactersList(
     val uiState by charsViewModel.state.collectAsStateWithLifecycle()
     val unfilteredUiState by charsViewModel.unfilteredState.collectAsStateWithLifecycle()
     val isRefreshing by charsViewModel.isRefreshing.collectAsStateWithLifecycle()
+    val currentFilters by charsViewModel.selectedFilters.collectAsStateWithLifecycle()
 
     CharactersListScreen(
         uiState = uiState,
@@ -176,7 +177,7 @@ fun CharactersList(
             }
         },
         onClearFilters = { charsViewModel.clearFilters() },
-        currentFilters = charsViewModel.getFilterValues()
+        currentFilters = currentFilters
     )
 }
 

@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,37 +27,36 @@ class CharsViewModel @Inject constructor(
     private val mIsRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = mIsRefreshing.asStateFlow()
 
-    private val mFilterStatus = MutableStateFlow<String?>(null)
-    private val mFilterGender = MutableStateFlow<String?>(null)
-    private val mFilterSpecies = MutableStateFlow<String?>(null)
-    private val mFilterOrigin = MutableStateFlow<String?>(null)
-    private val mFilterLocation = MutableStateFlow<String?>(null)
+    private val mSelectedFilters = MutableStateFlow<Map<String, String?>>(
+        mapOf(
+            "Status" to null,
+            "Gender" to null,
+            "Species" to null,
+            "Origin" to null,
+            "Location" to null
+        )
+    )
+    val selectedFilters: StateFlow<Map<String, String?>> = mSelectedFilters.asStateFlow()
 
     private val mState = MutableStateFlow<UiState>(UiState.Loading)
     val state: StateFlow<UiState> = combine(
         mState,
         searchField,
-        mFilterStatus,
-        mFilterGender,
-        mFilterSpecies,
-        mFilterOrigin,
-        mFilterLocation,
-    ) { args: Array<Any?> ->
-        val uiState = args[0] as UiState
-        val searchField = args[1] as String
-        val statusFilter = args[2] as String?
-        val genderFilter = args[3] as String?
-        val speciesFilter = args[4] as String?
-        val originFilter = args[5] as String?
-        val locationFilter = args[6] as String?
-
+        selectedFilters,
+    ) { uiState, query, filters ->
         when (uiState) {
             is UiState.Loading -> UiState.Loading
             is UiState.Error -> uiState
             is UiState.Success -> {
+                val statusFilter = filters["Status"]
+                val genderFilter = filters["Gender"]
+                val speciesFilter = filters["Species"]
+                val originFilter = filters["Origin"]
+                val locationFilter = filters["Location"]
+
                 val filtered = uiState.models.filter { char ->
-                    val matchesQuery = searchField.isBlank() ||
-                            char.name?.lowercase()?.contains(searchField.lowercase()) == true
+                    val matchesQuery = query.isBlank() ||
+                            char.name?.lowercase()?.contains(query.lowercase()) == true
                     val matchesStatus = statusFilter == null ||
                             char.status.equals(statusFilter, ignoreCase = true)
                     val matchesGender = genderFilter == null ||
@@ -90,27 +90,29 @@ class CharsViewModel @Inject constructor(
         }
     }
 
-    fun setStatusFilter(status: String?) { mFilterStatus.value = status }
-    fun setGenderFilter(gender: String?) { mFilterGender.value = gender }
-    fun setSpeciesFilter(species: String?) { mFilterSpecies.value = species }
-    fun setOriginFilter(origin: String?) { mFilterOrigin.value = origin }
-    fun setLocationFilter(location: String?) { mFilterLocation.value = location }
-
-    fun clearFilters() {
-        mFilterStatus.value = null
-        mFilterGender.value = null
-        mFilterSpecies.value = null
-        mFilterOrigin.value = null
-        mFilterLocation.value = null
+    fun setStatusFilter(status: String?) {
+        mSelectedFilters.update { it + ("Status" to status) }
+    }
+    fun setGenderFilter(gender: String?) {
+        mSelectedFilters.update { it + ("Gender" to gender) }
+    }
+    fun setSpeciesFilter(species: String?) {
+        mSelectedFilters.update { it + ("Species" to species) }
+    }
+    fun setOriginFilter(origin: String?) {
+        mSelectedFilters.update { it + ("Origin" to origin) }
+    }
+    fun setLocationFilter(location: String?) {
+        mSelectedFilters.update { it + ("Location" to location) }
     }
 
-    fun getFilterValues(): Map<String, String?> {
-        return mapOf(
-            "Status" to mFilterStatus.value,
-            "Gender" to mFilterGender.value,
-            "Species" to mFilterSpecies.value,
-            "Origin" to mFilterOrigin.value,
-            "Location" to mFilterLocation.value
+    fun clearFilters() {
+        mSelectedFilters.value = mapOf(
+            "Status" to null,
+            "Gender" to null,
+            "Species" to null,
+            "Origin" to null,
+            "Location" to null
         )
     }
 
