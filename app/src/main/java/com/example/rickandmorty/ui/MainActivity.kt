@@ -124,8 +124,10 @@ private val aChar =
 fun RickAndMortyNavHost() {
     val navController = rememberNavController()
     NavHost(navController, startDestination = CharsListDest) {
-        composable<CharsListDest> {
+        composable<CharsListDest> { backStackEntry ->
+            val charsViewModel: CharsViewModel = hiltViewModel(backStackEntry)
             CharactersList(
+                charsViewModel = charsViewModel,
                 onNavigateToCharInfo = { charId -> navController.navigate(
                     route = CharInfoDest(charId),
                 ) }
@@ -138,9 +140,9 @@ fun RickAndMortyNavHost() {
             }
             val charsViewModel: CharsViewModel = hiltViewModel(parentEntry)
             CharacterInfo(
-                charInfoDest.charId,
-                onNavigateBack = { navController.popBackStack() },
-                charsViewModel = charsViewModel
+                charId = charInfoDest.charId,
+                charsViewModel = charsViewModel,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }
@@ -148,8 +150,8 @@ fun RickAndMortyNavHost() {
 
 @Composable
 fun CharactersList(
-    onNavigateToCharInfo: (charId: Int?) -> Unit = {},
-    charsViewModel: CharsViewModel = hiltViewModel()
+    charsViewModel: CharsViewModel,
+    onNavigateToCharInfo: (charId: Int?) -> Unit = {}
 ) {
     val charsList by charsViewModel.state.collectAsState()
     val unfilteredCharsList by charsViewModel.unfilteredState.collectAsState()
@@ -524,8 +526,8 @@ fun FilterSection(
 @Composable
 fun CharacterInfo(
     charId: Int?,
-    onNavigateBack: () -> Unit = {},
-    charsViewModel: CharsViewModel = hiltViewModel()
+    charsViewModel: CharsViewModel,
+    onNavigateBack: () -> Unit = {}
 ) {
     val charsList by charsViewModel.unfilteredState.collectAsState()
     val charModel = charsList.find { it.id == charId }
