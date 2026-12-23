@@ -1,4 +1,4 @@
-package com.example.rickandmorty.di.modules
+package com.example.rickandmorty.common.di.modules
 
 import com.example.rickandmorty.dataSource.DataSourceRepo
 import com.example.rickandmorty.domain.GetCharactersUseCase

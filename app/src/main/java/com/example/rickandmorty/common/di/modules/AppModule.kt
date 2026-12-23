@@ -1,4 +1,4 @@
-package com.example.rickandmorty.di.modules
+package com.example.rickandmorty.common.di.modules
 
 import android.content.Context
 import androidx.room.Room
