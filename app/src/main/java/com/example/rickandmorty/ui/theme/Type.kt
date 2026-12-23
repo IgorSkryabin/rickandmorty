@@ -2,9 +2,15 @@ package com.example.rickandmorty.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.example.rickandmorty.R
+
+val getSchwiftyFont = FontFamily(Font(R.font.get_schwifty))
+val tahomaFont = FontFamily(Font(R.font.tahoma))
+val causeFont = FontFamily(Font(R.font.cause))
 
 // Set of Material typography styles to start with
 val Typography = Typography(
