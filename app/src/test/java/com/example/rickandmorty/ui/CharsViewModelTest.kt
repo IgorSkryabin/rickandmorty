@@ -100,7 +100,7 @@ class CharsViewModelTest {
     fun `init calls getPosts and updates state to Success`() = runTest {
         val viewModel = createViewModel(listOf(rickDomain, mortyDomain))
 
-        val expectedState = UiState.Success(
+        val expectedState = UIState.Success(
             listOf(rickDomain, mortyDomain).map { domain ->
                 ModelUI(
                     id = domain.id,
@@ -128,7 +128,7 @@ class CharsViewModelTest {
     fun `init calls getPosts and updates state to Error when data fetch fails`() = runTest {
         val viewModel = createViewModel(DataResult.Error("Network failure"))
 
-        val expectedState = UiState.Error("Network failure")
+        val expectedState = UIState.Error("Network failure")
 
         assertEquals(expectedState, viewModel.unfilteredState.value)
         assertEquals(expectedState, viewModel.state.value)
@@ -142,16 +142,16 @@ class CharsViewModelTest {
 
         assertEquals("rick", viewModel.searchField.value)
 
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(1, successState.models.size)
         assertEquals("Rick Sanchez", successState.models.first().name)
 
         viewModel.searchByTextField("MORTY")
-        val successStateMorty = viewModel.state.value as UiState.Success
+        val successStateMorty = viewModel.state.value as UIState.Success
         assertEquals(1, successStateMorty.models.size)
         assertEquals("Morty Smith", successStateMorty.models.first().name)
 
-        assertEquals(3, (viewModel.unfilteredState.value as UiState.Success).models.size)
+        assertEquals(3, (viewModel.unfilteredState.value as UIState.Success).models.size)
     }
 
     @Test
@@ -161,7 +161,7 @@ class CharsViewModelTest {
         viewModel.setStatusFilter("Dead")
 
         assertEquals("Dead", viewModel.selectedFilters.value["Status"])
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(1, successState.models.size)
         assertEquals("Birdperson", successState.models.first().name)
     }
@@ -173,7 +173,7 @@ class CharsViewModelTest {
         viewModel.setGenderFilter("Female")
 
         assertEquals("Female", viewModel.selectedFilters.value["Gender"])
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(1, successState.models.size)
         assertEquals("Summer Smith", successState.models.first().name)
     }
@@ -185,7 +185,7 @@ class CharsViewModelTest {
         viewModel.setSpeciesFilter("Birdperson")
 
         assertEquals("Birdperson", viewModel.selectedFilters.value["Species"])
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(1, successState.models.size)
         assertEquals("Birdperson", successState.models.first().name)
     }
@@ -197,7 +197,7 @@ class CharsViewModelTest {
         viewModel.setOriginFilter("Bird World")
 
         assertEquals("Bird World", viewModel.selectedFilters.value["Origin"])
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(1, successState.models.size)
         assertEquals("Birdperson", successState.models.first().name)
     }
@@ -209,7 +209,7 @@ class CharsViewModelTest {
         viewModel.setLocationFilter("Citadel of Ricks")
 
         assertEquals("Citadel of Ricks", viewModel.selectedFilters.value["Location"])
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(1, successState.models.size)
         assertEquals("Rick Sanchez", successState.models.first().name)
     }
@@ -229,7 +229,7 @@ class CharsViewModelTest {
         val filters = viewModel.selectedFilters.value
         assertTrue(filters.values.all { it == null })
 
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(2, successState.models.size)
     }
 
@@ -257,7 +257,7 @@ class CharsViewModelTest {
         viewModel.setGenderFilter("Female")
         viewModel.setSpeciesFilter("Human")
 
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(1, successState.models.size)
         assertEquals("Summer Smith", successState.models.first().name)
     }
@@ -269,7 +269,7 @@ class CharsViewModelTest {
         viewModel.searchByTextField("rick")
         viewModel.setStatusFilter("Alive")
 
-        val successState = viewModel.state.value as UiState.Success
+        val successState = viewModel.state.value as UIState.Success
         assertEquals(1, successState.models.size)
         assertEquals("Rick Sanchez", successState.models.first().name)
     }

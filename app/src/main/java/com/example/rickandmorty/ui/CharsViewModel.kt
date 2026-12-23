@@ -36,16 +36,16 @@ class CharsViewModel @Inject constructor(
     )
     val selectedFilters: StateFlow<Map<String, String?>> = mSelectedFilters.asStateFlow()
 
-    private val mState = MutableStateFlow<UiState>(UiState.Loading)
-    val state: StateFlow<UiState> = combine(
+    private val mState = MutableStateFlow<UIState>(UIState.Loading)
+    val state: StateFlow<UIState> = combine(
         mState,
         searchField,
         selectedFilters,
     ) { uiState, query, filters ->
         when (uiState) {
-            is UiState.Loading -> UiState.Loading
-            is UiState.Error -> uiState
-            is UiState.Success -> {
+            is UIState.Loading -> UIState.Loading
+            is UIState.Error -> uiState
+            is UIState.Success -> {
                 val statusFilter = filters["Status"]
                 val genderFilter = filters["Gender"]
                 val speciesFilter = filters["Species"]
@@ -68,16 +68,16 @@ class CharsViewModel @Inject constructor(
 
                     matchesQuery && matchesStatus && matchesGender && matchesSpecies && matchesOrigin && matchesLocation
                 }
-                UiState.Success(filtered)
+                UIState.Success(filtered)
             }
         }
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
-        UiState.Loading
+        UIState.Loading
     )
 
-    val unfilteredState: StateFlow<UiState> = mState.asStateFlow()
+    val unfilteredState: StateFlow<UIState> = mState.asStateFlow()
 
     fun onRefresh() {
         viewModelScope.launch {
@@ -126,15 +126,15 @@ class CharsViewModel @Inject constructor(
 
     suspend fun getData() {
 
-        if(!isRefreshing.value) mState.value = UiState.Loading
+        if(!isRefreshing.value) mState.value = UIState.Loading
 
         val result = getCharactersUseCase.getData()
 
         when(result) {
             is DataResult.Success ->
-                mState.value = UiState.Success(result.modelsList.toPresentation())
+                mState.value = UIState.Success(result.modelsList.toPresentation())
             is DataResult.Error ->
-                mState.value = UiState.Error(result.message)
+                mState.value = UIState.Error(result.message)
         }
         mIsRefreshing.value = false
     }
