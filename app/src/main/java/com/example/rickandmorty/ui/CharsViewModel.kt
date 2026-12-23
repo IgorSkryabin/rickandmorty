@@ -1,11 +1,9 @@
-package com.example.rickandmorty.viewModels
+package com.example.rickandmorty.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rickandmorty.common.DataResult
 import com.example.rickandmorty.domain.GetCharactersUseCase
-import com.example.rickandmorty.ui.UiState
-import com.example.rickandmorty.ui.toPresentation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

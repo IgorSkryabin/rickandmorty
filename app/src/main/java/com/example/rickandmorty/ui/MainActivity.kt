@@ -78,7 +78,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.example.rickandmorty.R
 import com.example.rickandmorty.ui.theme.RickAndMortyTheme
-import com.example.rickandmorty.viewModels.CharsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.serialization.Serializable
 import java.io.File

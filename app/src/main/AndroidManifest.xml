@@ -14,7 +14,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.RickAndMorty"
-        android:name=".di.ApplicationClass">
+        android:name=".ApplicationClass">
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
