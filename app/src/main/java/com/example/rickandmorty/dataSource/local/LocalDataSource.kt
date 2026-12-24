@@ -3,7 +3,6 @@ package com.example.rickandmorty.dataSource.local
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
-import android.util.Log
 import coil3.ImageLoader
 import coil3.asDrawable
 import coil3.request.ImageRequest
@@ -26,8 +25,6 @@ class LocalDataSource @Inject constructor(
     var lastUpdate: Long = 0
 
     suspend fun getData() : DataResult<List<ModelEntity>> {
-        Log.e("LocalDataSource___________________","${daoDatabase.getAll()}")
-
         try {
             delay(800.milliseconds)
 
