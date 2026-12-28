@@ -17,13 +17,13 @@ import javax.inject.Singleton
 class DataSourceRepo @Inject constructor(
     private val localDataSource: LocalDataSource,
     private val remoteDataSource: RemoteDataSource,
-    private val connectivityManager: ConnectivityManager
+    private val networkMonitor: NetworkMonitor
 ): BaseRepository {
     private var isCacheDirty = false
     private val cacheTimeout = 5 * 60 * 1000
     override suspend fun getData() : DataResult<List<ModelDomain>> {
 
-        val isConnected = connectivityManager.observeNetworkStatus.first()
+        val isConnected = networkMonitor.observeNetworkStatus.first()
 
         if (!isConnected) {
             return withContext(Dispatchers.IO) {

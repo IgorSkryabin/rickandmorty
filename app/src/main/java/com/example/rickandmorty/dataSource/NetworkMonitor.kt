@@ -10,7 +10,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 
-class ConnectivityManager @Inject constructor(
+class NetworkMonitor @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) {
     val observeNetworkStatus = callbackFlow {

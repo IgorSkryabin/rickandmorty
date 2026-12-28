@@ -18,7 +18,7 @@ class DataSourceRepoTest {
 
     private val localDataSource: LocalDataSource = mockk(relaxed = true)
     private val remoteDataSource: RemoteDataSource = mockk(relaxed = true)
-    private val connectivityManager: ConnectivityManager = mockk()
+    private val networkMonitor: NetworkMonitor = mockk()
 
     private lateinit var repo: DataSourceRepo
 
@@ -27,12 +27,12 @@ class DataSourceRepoTest {
 
     @Before
     fun setUp() {
-        repo = DataSourceRepo(localDataSource, remoteDataSource, connectivityManager)
+        repo = DataSourceRepo(localDataSource, remoteDataSource, networkMonitor)
     }
 
     @Test
     fun `getData returns local data when device is offline and local data is successful`() = runTest {
-        every { connectivityManager.observeNetworkStatus } returns flowOf(false)
+        every { networkMonitor.observeNetworkStatus } returns flowOf(false)
         coEvery { localDataSource.getData() } returns DataResult.Success(listOf(modelEntity))
 
         val result = repo.getData()
@@ -46,7 +46,7 @@ class DataSourceRepoTest {
 
     @Test
     fun `getData returns error when device is offline and local data fails`() = runTest {
-        every { connectivityManager.observeNetworkStatus } returns flowOf(false)
+        every { networkMonitor.observeNetworkStatus } returns flowOf(false)
         coEvery { localDataSource.getData() } returns DataResult.Error("Local DB failure")
 
         val result = repo.getData()
@@ -59,7 +59,7 @@ class DataSourceRepoTest {
 
     @Test
     fun `getData returns local data when device is online, local data exists and cache is clean`() = runTest {
-        every { connectivityManager.observeNetworkStatus } returns flowOf(true)
+        every { networkMonitor.observeNetworkStatus } returns flowOf(true)
         every { localDataSource.lastUpdate } returns System.currentTimeMillis()
         coEvery { localDataSource.getData() } returns DataResult.Success(listOf(modelEntity))
 
@@ -74,8 +74,7 @@ class DataSourceRepoTest {
 
     @Test
     fun `getData fetches remote data when online and cache is dirty`() = runTest {
-        every { connectivityManager.observeNetworkStatus } returns flowOf(true)
-        // Set lastUpdate to 6 minutes ago so cache is dirty (> 5 min)
+        every { networkMonitor.observeNetworkStatus } returns flowOf(true)
         every { localDataSource.lastUpdate } returns System.currentTimeMillis() - (6 * 60 * 1000)
         coEvery { localDataSource.getData() } returns DataResult.Success(listOf(modelEntity))
         coEvery { remoteDataSource.getData() } returns DataResult.Success(listOf(characterDto))
@@ -91,7 +90,7 @@ class DataSourceRepoTest {
 
     @Test
     fun `getData fetches remote data when online and local data is empty`() = runTest {
-        every { connectivityManager.observeNetworkStatus } returns flowOf(true)
+        every { networkMonitor.observeNetworkStatus } returns flowOf(true)
         every { localDataSource.lastUpdate } returns System.currentTimeMillis()
         coEvery { localDataSource.getData() } returns DataResult.Success(emptyList())
         coEvery { remoteDataSource.getData() } returns DataResult.Success(listOf(characterDto))
@@ -107,7 +106,7 @@ class DataSourceRepoTest {
 
     @Test
     fun `getData returns error when online, cache dirty, and remote data fails`() = runTest {
-        every { connectivityManager.observeNetworkStatus } returns flowOf(true)
+        every { networkMonitor.observeNetworkStatus } returns flowOf(true)
         every { localDataSource.lastUpdate } returns 0L
         coEvery { localDataSource.getData() } returns DataResult.Success(emptyList())
         coEvery { remoteDataSource.getData() } returns DataResult.Error("Remote API Error")
@@ -122,7 +121,7 @@ class DataSourceRepoTest {
 
     @Test
     fun `checkCacheDirty marks cache clean when updated recently and dirty when expired`() = runTest {
-        every { connectivityManager.observeNetworkStatus } returns flowOf(true)
+        every { networkMonitor.observeNetworkStatus } returns flowOf(true)
         coEvery { localDataSource.getData() } returns DataResult.Success(listOf(modelEntity))
         coEvery { remoteDataSource.getData() } returns DataResult.Success(listOf(characterDto))
 

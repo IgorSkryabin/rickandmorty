@@ -3,7 +3,7 @@ package com.example.rickandmorty.common.di.modules
 import android.content.Context
 import androidx.room.Room
 import com.example.rickandmorty.domain.BaseRepository
-import com.example.rickandmorty.dataSource.ConnectivityManager
+import com.example.rickandmorty.dataSource.NetworkMonitor
 import com.example.rickandmorty.dataSource.DataSourceRepo
 import com.example.rickandmorty.dataSource.local.AppDatabase
 import com.example.rickandmorty.dataSource.local.DaoDatabase
@@ -30,20 +30,20 @@ class AppModule {
     fun provideRepo(
         localDataSource: LocalDataSource,
         remoteDataSource: RemoteDataSource,
-        connectivityManager: ConnectivityManager
+        networkMonitor: NetworkMonitor
     ): BaseRepository {
         return DataSourceRepo(
             localDataSource,
             remoteDataSource,
-            connectivityManager
+            networkMonitor
         )
     }
     @Singleton
     @Provides
     fun provideConnectivityManager(
         @ApplicationContext context: Context
-    ): ConnectivityManager {
-        return ConnectivityManager(context)
+    ): NetworkMonitor {
+        return NetworkMonitor(context)
     }
 
     @Singleton
